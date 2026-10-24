@@ -1,0 +1,93 @@
+# Architecture & API Reference
+
+> **Context-Oriented Cognitive Memory Layer for Multi-Source Knowledge Integration, Adaptive Retrieval, and Trust-Aware Institutional Intelligence**  
+> *Mega Project 2026–27 — Kolhapur Institute of Technology (KIT)*
+
+This reference documents CONCORD's modular monolith architecture, data contracts, and REST API endpoints.
+
+---
+
+## 🏛️ Modular Monolith Structure
+
+The backend is architected in Python 3.11 using FastAPI, structured as decoupled domain modules with explicit interfaces:
+
+```text
+backend/app/
+├── api/v1/                   # Unified router mounting module sub-routers
+│   ├── auth.py              # Authentication & JWT issuance
+│   ├── users.py             # User accounts & RBAC management
+│   ├── organizations.py     # Departments & membership isolation
+│   ├── documents.py         # File ingestion & lifecycle management
+│   ├── governance.py        # Approval queues & human-in-the-loop review
+│   ├── search.py            # Hybrid RRF search endpoint
+│   ├── rag.py               # Grounded RAG & conversational ask endpoint
+│   ├── conversations.py     # Dialogue turns & contextual rewriting
+│   ├── evaluation.py        # Benchmark runner & metrics API
+│   └── audit.py             # Cryptographic audit ledger
+├── core/
+│   ├── config.py            # Pydantic Settings & environment variables
+│   ├── database.py          # SQLAlchemy 2.0 Async engine & sessionmaker
+│   └── security.py          # Bcrypt hashing & JWT verification
+└── modules/
+    ├── identity/            # User, Role, Permission entities & services
+    ├── organizations/       # Department entities & services
+    ├── documents/           # Document ingestion, parsers & chunkers
+    ├── retrieval/           # ChromaDB, BM25, RRF, FlashRank & Groq LLM
+    ├── workflows/           # Governance approval & Comparative Research Agent
+    └── audit/               # SHA-256 cryptographic chain models & ledger
+```
+
+---
+
+## 🌐 API Endpoint Directory (`/api/v1`)
+
+### 1. Authentication & Identity (`/auth`, `/users`)
+- `POST /api/v1/auth/login` — Standard email & bcrypt password login; returns JWT bearer token.
+- `POST /api/v1/auth/demo-login` — Fast-path persona authentication for authorized institutional roles.
+- `GET /api/v1/auth/me` — Resolves authenticated user profile, department ID, and assigned role codes.
+- `GET /api/v1/users/` — Lists all registered users (Guarded by `platform_admin`).
+- `PATCH /api/v1/users/{id}/status` — Activates or deactivates an institutional account.
+
+### 2. Document Governance & Ingestion (`/documents`, `/governance`)
+- `POST /api/v1/documents/upload` — Multipart document upload (PDF, DOCX, XLSX, CSV, OCR). Calculates SHA-256 digest, chunks content, generates embeddings, and indexes in ChromaDB.
+- `GET /api/v1/documents/` — Lists all active institutional documents filtered by user department scope.
+- `GET /api/v1/documents/{id}` — Fetches document metadata and all constituent chunks with token coordinates.
+- `DELETE /api/v1/documents/{id}` — Cascades document removal across relational metadata, MinIO storage, and ChromaDB vector index.
+- `PATCH /api/v1/documents/{id}/lifecycle` — Updates document status (`draft` → `in_review` → `active` → `superseded`).
+- `GET /api/v1/governance/pending-documents` — Fetches documents awaiting department admin review.
+- `POST /api/v1/governance/documents/{id}/review` — Submits review decision (`approved` or `rejected`) with review notes.
+
+### 3. Contextual Search & Grounded RAG (`/search`, `/rag`, `/conversations`)
+- `POST /api/v1/search/query` — Executes Hybrid Retrieval: BM25 lexical search + ChromaDB cosine similarity fused via Reciprocal Rank Fusion (RRF k=60) and re-ranked with FlashRank Cross-Encoder.
+- `POST /api/v1/rag/ask` — Evaluates query via the **Adaptive Intent Router**:
+  - `direct_conversational`: Direct chit-chat / greeting responses from Groq Llama-3.3 without vector search (0 citations, ~350ms latency).
+  - `multi_step_comparative`: Multi-query decomposition generating Markdown comparison matrices.
+  - `hybrid_rrf`: Evidence-grounded synthesis citing exact source chunks `[1]`, `[2]`.
+- `GET /api/v1/conversations/` — Lists user conversation sessions.
+- `POST /api/v1/conversations/` — Creates a new persistent conversation session.
+- `POST /api/v1/conversations/{id}/messages` — Appends user turn, executes contextual query rewriting, queries RAG, and saves assistant response.
+
+### 4. Empirical Evaluation & Security Audit (`/evaluation`, `/audit`)
+- `GET /api/v1/evaluation/metrics` — Returns architecture matrix (BM25 vs Vector vs CONCORD Hybrid).
+- `POST /api/v1/evaluation/run` — Executes automated benchmark across 5 canonical scenarios, computing MRR@5, Hit Rate@5, latency percentiles, and cross-department security leakage.
+- `GET /api/v1/audit/logs` — Retrieves the SHA-256 cryptographic audit chain.
+
+---
+
+## 🗄️ Database Schema & Storage Strategy
+
+CONCORD utilizes the **Strategy Pattern** to support both zero-configuration local iteration and scalable production deployment:
+
+### Relational Storage
+- **Development & Unit Tests:** SQLite via `aiosqlite` (`concord_dev.db`). In-memory testing execution with 49 tests passing in ~80s.
+- **Production:** PostgreSQL 16 with `pgvector` containerized on port 5432.
+
+### Vector Storage
+- **Embedded ChromaDB:** Target directory `backend/data/chroma`. Uses `PersistentClient` with cosine distance metric (`hnsw:space: cosine`). Index-level filtering applied on every query:
+  ```python
+  where = {"department_id": user.department_id}
+  ```
+
+---
+
+[[Home]] | [[Live-Demonstration-&-Viva-Guide]]
