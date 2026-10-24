@@ -42,7 +42,7 @@ graph TD
     Retrieval --> Chroma
     Retrieval --> DB
     Retrieval --> Rerank --> Groq
-    Groq -->|Citations [1], [2]| UI
+    Groq -->|"Citations [1], [2]"| UI
 ```
 
 ---
