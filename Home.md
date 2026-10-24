@@ -87,7 +87,8 @@ Built with high-contrast architectural geometry, WCAG AA compliant contrast rati
 | **Vector Store** | Embedded ChromaDB (`PersistentClient`) | Local HNSW vector search with department-scoped pre-filtering |
 | **Re-Ranking** | FlashRank (`ms-marco-TinyBERT-L-2-v2`) | Cross-encoder contextual reranker |
 | **LLM Inference** | Groq Cloud (Llama 3.3 70B) + Offline Synthesizer | Sub-second generative grounding with offline fallback |
-| **Automated Testing** | Pytest (49 unit tests, 100% pass rate) | Multi-department retrieval, RBAC, parsers, and chat routing |
+| **Security & Guardrails** | PromptGuard + ASVS 4.1 + Alembic Ownership | Prompt injection defense, SQLi/NoSQLi neutralization, per-user BOLA isolation |
+| **Automated Testing** | Pytest + Node Test (74 tests, 100% pass rate) | 69 backend + 5 frontend tests (RBAC, BOLA, RAG, parsers, and threat guardrails) |
 
 ---
 
