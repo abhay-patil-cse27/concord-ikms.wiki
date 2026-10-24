@@ -63,14 +63,16 @@ backend/app/
   - `direct_conversational`: Direct chit-chat / greeting responses from Groq Llama-3.3 without vector search (0 citations, ~350ms latency).
   - `multi_step_comparative`: Multi-query decomposition generating Markdown comparison matrices.
   - `hybrid_rrf`: Evidence-grounded synthesis citing exact source chunks `[1]`, `[2]`.
-- `GET /api/v1/conversations/` — Lists user conversation sessions.
-- `POST /api/v1/conversations/` — Creates a new persistent conversation session.
-- `POST /api/v1/conversations/{id}/messages` — Appends user turn, executes contextual query rewriting, queries RAG, and saves assistant response.
+- `GET /api/v1/conversations` — Lists conversation sessions strictly owned by the authenticated caller (`owner_id == current_user.id`).
+- `POST /api/v1/conversations` — Creates a new persistent conversation session with server-side token-bound ownership.
+- `GET /api/v1/conversations/{id}` — Retrieves conversation messages. Enforces `ConversationPolicy`: returns **`404 Not Found`** for non-owners to prevent ID probing. Admin cannot read private chat messages.
+- `DELETE /api/v1/conversations/{id}` — Deletes conversation session and cascades messages. Returns **`404 Not Found`** for non-owners.
+- `POST /api/v1/conversations/ask` — Appends user turn, executes contextual query rewriting, queries RAG, and logs turn metadata (without prompt text).
 
 ### 4. Empirical Evaluation & Security Audit (`/evaluation`, `/audit`)
 - `GET /api/v1/evaluation/metrics` — Returns architecture matrix (BM25 vs Vector vs CONCORD Hybrid).
-- `POST /api/v1/evaluation/run` — Executes automated benchmark across 5 canonical scenarios, computing MRR@5, Hit Rate@5, latency percentiles, and cross-department security leakage.
-- `GET /api/v1/audit/logs` — Retrieves the SHA-256 cryptographic audit chain.
+- `POST /api/v1/evaluation/run` — Executes automated benchmark across 5 canonical scenarios. Restricted strictly to `system:admin` (`platform_admin`).
+- `GET /api/v1/audit/events` — Retrieves security audit ledger. Restricted to `platform_admin`. Records metadata only (query length, latency, tokens)—never raw prompts or question text.
 
 ---
 
@@ -78,14 +80,16 @@ backend/app/
 
 CONCORD utilizes the **Strategy Pattern** to support both zero-configuration local iteration and scalable production deployment:
 
-### Relational Storage
-- **Development & Unit Tests:** SQLite via `aiosqlite` (`concord_dev.db`). In-memory testing execution with 49 tests passing in ~80s.
+### Relational Storage & Data Isolation
+- **Per-User Isolation:** `owner_id` (indexed FK to `users.id`) and `visibility` (`private`, `department`, `public`) enforced via Alembic migration `0002_user_data_isolation.py`.
+- **Reusable Pagination:** Reusable `PaginationParams` (`limit: 1-200`, `offset`) across all collection endpoints.
+- **Development & Unit Tests:** SQLite via `aiosqlite` (`concord_dev.db`). In-memory testing execution with **58 backend + 5 frontend tests passing (100% green)**.
 - **Production:** PostgreSQL 16 with `pgvector` containerized on port 5432.
 
 ### Vector Storage
 - **Embedded ChromaDB:** Target directory `backend/data/chroma`. Uses `PersistentClient` with cosine distance metric (`hnsw:space: cosine`). Index-level filtering applied on every query:
   ```python
-  where = {"department_id": user.department_id}
+  where = {"department_id": user.primary_department_id}
   ```
 
 ---
