@@ -88,8 +88,8 @@ CONCORD utilizes the **Strategy Pattern** to support both zero-configuration loc
 ### Relational Storage & Data Isolation
 - **Per-User Isolation:** `owner_id` (indexed FK to `users.id`) and `visibility` (`private`, `department`, `public`) enforced via Alembic migration `0002_user_data_isolation.py`.
 - **Reusable Pagination:** Reusable `PaginationParams` (`limit: 1-200`, `offset`) across all collection endpoints.
-- **LLM Safety & Threat Hardening:** Multi-tiered `PromptGuard` interceptor upstream of retrieval, blocking prompt injection, instruction overrides, and SQL injection signatures at 0ms latency; ChromaDB NoSQL filter validation; path traversal stripping; and OWASP ASVS HTTP headers.
-- **Development & Unit Tests:** SQLite via `aiosqlite` (`concord_dev.db`). In-memory testing execution with **77 backend + 5 frontend tests passing (82/82 total, 100% green)**.
+- **Multi-Format Parsers & OCR:** Layout-aware `ImagePreprocessor` with adaptive luminance binarization, 1.5x upscaling, and `ScannedImageParser` for circular image ingestion (PNG, JPG, TIFF, BMP, WEBP).
+- **Development & Unit Tests:** SQLite via `aiosqlite` (`concord_dev.db`). In-memory testing execution with **78 backend + 5 frontend tests passing (83/83 total, 100% green)**.
 - **Production:** PostgreSQL 16 with `pgvector` containerized on port 5432.
 
 ### Vector Storage
