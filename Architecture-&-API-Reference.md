@@ -49,7 +49,7 @@ backend/app/
 - `PATCH /api/v1/users/{id}/status` — Activates or deactivates an institutional account.
 
 ### 2. Document Governance & Ingestion (`/documents`, `/governance`)
-- `POST /api/v1/documents/upload` — Multipart document upload (PDF, DOCX, XLSX, CSV, OCR). Calculates SHA-256 digest, chunks content, generates embeddings, and indexes in ChromaDB.
+- `POST /api/v1/documents/upload` — Multipart document upload (PDF, DOCX, XLSX, CSV, OCR). Calculates SHA-256 digest, chunks content (using `TabularChunker` and atomic Markdown table grids for structured fee/mark distributions), generates embeddings, and indexes in ChromaDB.
 - `GET /api/v1/documents/` — Lists all active institutional documents filtered by user department scope.
 - `GET /api/v1/documents/{id}` — Fetches document metadata and all constituent chunks with token coordinates.
 - `DELETE /api/v1/documents/{id}` — Cascades document removal across relational metadata, MinIO storage, and ChromaDB vector index.
