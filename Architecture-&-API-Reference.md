@@ -49,7 +49,9 @@ backend/app/
 - `PATCH /api/v1/users/{id}/status` — Activates or deactivates an institutional account.
 
 ### 2. Document Governance & Ingestion (`/documents`, `/governance`)
-- `POST /api/v1/documents/upload` — Multipart document upload (PDF, DOCX, XLSX, CSV, OCR). Calculates SHA-256 digest, chunks content (using `TabularChunker` and atomic Markdown table grids for structured fee/mark distributions), generates embeddings, and indexes in ChromaDB.
+- `POST /api/v1/documents/upload` — Multipart document upload (PDF, DOCX, XLSX, CSV, OCR) synchronous path. Calculates SHA-256 digest, chunks content (using `TabularChunker` and atomic Markdown table grids for structured fee/mark distributions), generates embeddings, and indexes in ChromaDB.
+- `POST /api/v1/documents/upload-async` — Non-blocking asynchronous document ingestion. Dispatches background processing and returns a unique `job_id` with HTTP 202 Accepted.
+- `GET /api/v1/documents/jobs/{job_id}` — Polls real-time stage progress (Upload → Extract → Chunk → Vectorize) and completion percentage (0-100%).
 - `GET /api/v1/documents/` — Lists all active institutional documents filtered by user department scope.
 - `GET /api/v1/documents/{id}` — Fetches document metadata and all constituent chunks with token coordinates.
 - `DELETE /api/v1/documents/{id}` — Cascades document removal across relational metadata, MinIO storage, and ChromaDB vector index.
@@ -86,7 +88,7 @@ CONCORD utilizes the **Strategy Pattern** to support both zero-configuration loc
 - **Per-User Isolation:** `owner_id` (indexed FK to `users.id`) and `visibility` (`private`, `department`, `public`) enforced via Alembic migration `0002_user_data_isolation.py`.
 - **Reusable Pagination:** Reusable `PaginationParams` (`limit: 1-200`, `offset`) across all collection endpoints.
 - **LLM Safety & Threat Hardening:** Multi-tiered `PromptGuard` interceptor upstream of retrieval, blocking prompt injection, instruction overrides, and SQL injection signatures at 0ms latency; ChromaDB NoSQL filter validation; path traversal stripping; and OWASP ASVS HTTP headers.
-- **Development & Unit Tests:** SQLite via `aiosqlite` (`concord_dev.db`). In-memory testing execution with **72 backend + 5 frontend tests passing (77/77 total, 100% green)**.
+- **Development & Unit Tests:** SQLite via `aiosqlite` (`concord_dev.db`). In-memory testing execution with **77 backend + 5 frontend tests passing (82/82 total, 100% green)**.
 - **Production:** PostgreSQL 16 with `pgvector` containerized on port 5432.
 
 ### Vector Storage
