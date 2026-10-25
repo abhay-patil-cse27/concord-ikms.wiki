@@ -88,7 +88,7 @@ Built with high-contrast architectural geometry, WCAG AA compliant contrast rati
 | **Re-Ranking** | FlashRank (`ms-marco-TinyBERT-L-2-v2`) | Cross-encoder contextual reranker |
 | **LLM Inference** | Groq Cloud (Llama 3.3 70B) + Offline Synthesizer | Sub-second generative grounding with offline fallback |
 | **Security & Guardrails** | PromptGuard + ASVS 4.1 + Alembic Ownership | Prompt injection defense, SQLi/NoSQLi neutralization, per-user BOLA isolation |
-| **Automated Testing** | Pytest + Node Test (74 tests, 100% pass rate) | 69 backend + 5 frontend tests (RBAC, BOLA, RAG, parsers, and threat guardrails) |
+| **Automated Testing** | Pytest + Node Test (77 tests, 100% pass rate) | 72 backend + 5 frontend tests (RBAC, BOLA, RAG, rate limiting, and threat guardrails) |
 
 ---
 
