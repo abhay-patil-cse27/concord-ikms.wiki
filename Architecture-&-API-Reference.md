@@ -68,6 +68,7 @@ backend/app/
 - `GET /api/v1/conversations/{id}` — Retrieves conversation messages. Enforces `ConversationPolicy`: returns **`404 Not Found`** for non-owners to prevent ID probing. Admin cannot read private chat messages.
 - `DELETE /api/v1/conversations/{id}` — Deletes conversation session and cascades messages. Returns **`404 Not Found`** for non-owners.
 - `POST /api/v1/conversations/ask` — Appends user turn, executes contextual query rewriting, queries RAG, and logs turn metadata (without prompt text).
+- `POST /api/v1/conversations/ask-stream` — Real-time Server-Sent Events (SSE) token streaming (TTFT <200ms) with typewriter effect, emitting session, status, evidence citations, and token chunks.
 
 ### 4. Empirical Evaluation & Security Audit (`/evaluation`, `/audit`)
 - `GET /api/v1/evaluation/metrics` — Returns architecture matrix (BM25 vs Vector vs CONCORD Hybrid).
