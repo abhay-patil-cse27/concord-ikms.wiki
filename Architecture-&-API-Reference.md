@@ -58,6 +58,7 @@ backend/app/
 - `PATCH /api/v1/documents/{id}/lifecycle` — Updates document status (`draft` → `in_review` → `active` → `superseded`).
 - `GET /api/v1/governance/pending-documents` — Fetches documents awaiting department admin review.
 - `POST /api/v1/governance/documents/{id}/review` — Submits review decision (`approved` or `rejected`) with review notes.
+- `GET /api/v1/documents/{id}/download` — Streams raw file bytes with Content-Disposition headers, powering the in-app dual-pane `PDFViewerModal` with direct page navigation (`#page={n}&zoom={z}`) and exact sentence grounding highlights.
 
 ### 3. Contextual Search & Grounded RAG (`/search`, `/rag`, `/conversations`)
 - `POST /api/v1/search/query` — Executes Hybrid Retrieval: BM25 lexical search + ChromaDB cosine similarity fused via Reciprocal Rank Fusion (RRF k=60) and re-ranked with FlashRank Cross-Encoder.
