@@ -73,6 +73,7 @@ backend/app/
 - `GET /api/v1/evaluation/metrics` — Returns architecture matrix (BM25 vs Vector vs CONCORD Hybrid).
 - `POST /api/v1/evaluation/run` — Executes automated benchmark across 5 canonical scenarios. Restricted strictly to `system:admin` (`platform_admin`).
 - `GET /api/v1/audit/events` — Retrieves security audit ledger. Restricted to `platform_admin`. Records metadata only (query length, latency, tokens)—never raw prompts or question text.
+- `POST /api/v1/audit/feedback` — Ingests user answer verification ratings (`helpful` / `unhelpful`) and optional notes for continuous RAG quality monitoring.
 
 ---
 
