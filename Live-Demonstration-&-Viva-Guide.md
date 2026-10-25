@@ -47,13 +47,14 @@ flowchart LR
   - The interface updates dynamically, granting administrative and ingestion controls scoped strictly to the CSE department.
 
 ### Step 3: Multi-Source Document Ingestion & Deduplication (Time: 2:30 – 3:45)
-- **What to click:** Navigate to **"Knowledge Ingestion"** (`DocumentsView`). Show the active documents table.
+- **What to click:** Navigate to **"Knowledge Ingestion"** (`DocumentsView`). Show the active documents table. Click **"Upload Document"** to display the drag-and-drop modal with real-time multi-stage brutalist progress tracking.
 - **What to say:**
-  > *"Institutional knowledge comes in varied formats. Our ingestion pipeline supports PDF, DOCX, XLSX, CSV, and scanned documents via OCR *(verify before viva: ensure local tesseract binary is installed if demonstrating scanned image uploads)*. Every uploaded file is digested via SHA-256 to guarantee content integrity and prevent duplicate storage. Furthermore, documents pass through specialized chunkers: sliding-window chunkers for narrative regulations, and tabular chunkers that preserve row-column relationships for grading tables. Documents also follow a strict lifecycle: Draft → In Review → Active → Superseded."*
+  > *"Institutional knowledge comes in varied formats. Our ingestion pipeline supports PDF, DOCX, XLSX, CSV, and scanned documents via OCR. Every uploaded file is digested via SHA-256 to guarantee content integrity and prevent duplicate storage. Furthermore, documents pass through specialized chunkers: sliding-window chunkers for narrative regulations, and tabular chunkers that preserve row-column relationships for grading tables. Notice our non-blocking asynchronous ingestion pipeline: uploads stream in the background with real-time stage progress across extracting (25%), semantic chunking (50%), and ChromaDB vector synchronization (75%)."*
 - **What the examiner should notice:**
   - Cryptographic SHA-256 hashes displayed for each document.
   - Active vs. Superseded status tags.
-  - Document chunk inspection showing page numbers and metadata coordinates.
+  - Asynchronous upload progress bar and multi-stage status indicators.
+  - Document chunk inspection showing page numbers, table flags, and direct **"View In PDF"** actions.
 
 ### Step 4: Hybrid RRF Search vs Pure Semantic Search (Time: 3:45 – 5:00)
 - **What to click:** Navigate to **"Search & Discovery"** (`SearchView`). Enter query: `"passing criteria in autonomous exam"`.
@@ -63,21 +64,24 @@ flowchart LR
   - The hybrid search results card showing lexical rank, vector rank, fused RRF score, and cross-encoder score.
   - Instant sub-second response time.
 
-### Step 5: Grounded RAG Assistant, Guardrails & Feedback Loop (Time: 5:00 – 6:45)
+### Step 5: Grounded RAG Assistant, Real-Time SSE Streaming & PDF Highlighting (Time: 5:00 – 6:45)
 - **What to click:** Navigate to **"RAG Assistant"** (`RAGAssistantView`).
   1. First, send a generic greeting: `"Hello! Who are you and how can you help me?"`
   2. Next, ask a specific institutional query: `"What is the passing criteria for autonomous exam under 2024 regulations?"`
-  3. Click citation badge `[1]` in the assistant's response to open the **Citation Drawer**, and click **"Download Document"** to inspect the source file.
-  4. Click the **"Yes" (👍)** feedback button on the response card to demonstrate the operational feedback loop.
-  5. Click the **"Copy MD"** button in the header.
+  3. Watch the **typewriter token stream** generate in real-time (TTFT < 200ms).
+  4. Click citation badge `[1]` in the assistant's response to open the **Citation Drawer**.
+  5. Click **"PDF Highlight Inspector"** to launch the in-app dual-pane viewer jumping straight to Page 1 with the exact grounding sentence highlighted.
+  6. Click the **"Yes" (👍)** feedback button on the response card to demonstrate the operational feedback loop.
+  7. Click the **"Copy MD"** button in the header.
 - **What to say:**
-  > *"Here is our core cognitive layer. Notice what happened with our first message: CONCORD has an Adaptive Intent Router (ADR-0006). When I sent a greeting, the system recognized it as conversational chit-chat. It responded warmly without querying the vector database or citing random course documents.*  
-  > *Now look at the second question: the system detected an institutional inquiry, passed through our multi-tiered security guardrails (PromptGuard), executed hybrid RRF retrieval, and strictly grounded the response on retrieved chunks. Notice the inline bracket citation [1]. When I click [1], the side drawer slides out showing the exact source document, page number, RRF score, and a direct download button to inspect the official PDF.*  
+  > *"Here is our core cognitive layer. Notice what happened with our first message: CONCORD has an Adaptive Intent Router (ADR-0006). When I sent a greeting, the system recognized it as conversational chit-chat without querying the vector database.*  
+  > *Now look at the second question: the system detected an institutional inquiry, passed through our multi-tiered security guardrails (PromptGuard), executed hybrid RRF retrieval, and strictly grounded the response on retrieved chunks.*  
+  > *Notice the real-time typewriter effect: Server-Sent Events (SSE) stream tokens with under 200ms initial latency. When I click [1], the side drawer slides out showing the exact source document, page number, and RRF score. Clicking 'PDF Highlight Inspector' launches our dual-pane in-app viewer, navigating to the exact page of the official PDF with the grounding sentence highlighted side-by-side.*  
   > *Furthermore, notice the operational feedback loop at the bottom of the card: users can rate responses with thumbs-up/down or report inaccuracies, creating an append-only audit trail for continuous knowledge refinement. And with one click on 'Copy MD', faculty or students can export the complete verified transcript with formal academic citations."*
 - **What the examiner should notice:**
   - Greeting has 0 citations and warm conversational introduction.
-  - Policy query has inline `[1]` citations with prompt injection protection.
-  - Slide-out Citation Drawer displays document title, version, page number, and direct document download button.
+  - Policy query has real-time typewriter token streaming and inline `[1]` citations.
+  - Dual-Pane In-App PDF Highlight Inspector showing the official PDF side-by-side with the highlighted excerpt.
   - Interactive feedback buttons (`[👍 Yes]` and `[👎 No]`) logging operational feedback.
   - Copy MD triggers green BrutalToast notification confirming clipboard export.
 
