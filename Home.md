@@ -86,9 +86,9 @@ Built with high-contrast architectural geometry, WCAG AA compliant contrast rati
 | **Primary Relational DB** | SQLite (`aiosqlite`) / PostgreSQL 16 (`asyncpg`) | ACID transactional multi-tenancy & governance tables |
 | **Vector Store** | Embedded ChromaDB (`PersistentClient`) | Local HNSW vector search with department-scoped pre-filtering |
 | **Re-Ranking** | FlashRank (`ms-marco-TinyBERT-L-2-v2`) | Cross-encoder contextual reranker |
-| **LLM Inference** | Groq Cloud (Llama 3.3 70B) + Offline Synthesizer | Sub-second generative grounding with offline fallback |
-| **Security & Guardrails** | PromptGuard + ASVS 4.1 + Alembic Ownership | Prompt injection defense, SQLi/NoSQLi neutralization, per-user BOLA isolation |
-| **Automated Testing** | Pytest + Node Test (77 tests, 100% pass rate) | 72 backend + 5 frontend tests (RBAC, BOLA, RAG, rate limiting, and threat guardrails) |
+| **LLM Inference** | Groq Cloud (Llama 3.3 70B) + Deployed Local LLM (Ollama) | Dual-Mode generative grounding with on-premises air-gapped fallback |
+| **Security & Guardrails** | PromptGuard + ASVS 4.1 + SSRF Guard | Prompt injection defense, SSRF private IP blocking, SQLi/NoSQLi neutralization |
+| **Automated Testing** | Pytest + Node Test (89 tests, 100% pass rate) | 80 backend + 9 frontend tests (RBAC, BOLA, SSRF, RAG, speech normalization, and cache isolation) |
 
 ---
 
