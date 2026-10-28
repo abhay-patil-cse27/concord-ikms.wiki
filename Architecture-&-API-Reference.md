@@ -79,6 +79,11 @@ backend/app/
 - `GET /api/v1/audit/events` — Retrieves security audit ledger. Restricted to `platform_admin`. Records metadata only (query length, latency, tokens)—never raw prompts or question text.
 - `POST /api/v1/audit/feedback` — Ingests user answer verification ratings (`helpful` / `unhelpful`) and optional notes for continuous RAG quality monitoring.
 
+### 5. System & Dual-Mode LLM Engine (`/system`)
+- `GET /api/v1/system/llm-config` — Retrieves active routing (`cloud` vs `local`), node URL, model tag, and Groq status (`platform_admin` only).
+- `PUT /api/v1/system/llm-config` — Hot-swaps inference routing strategy, target OpenAI-compatible node URL, or model tag in-memory without downtime.
+- `POST /api/v1/system/llm-test` — Probes inference node URL (Ollama, vLLM, LAN lab PC, or tunnel) for reachability, latency, and available models.
+
 ---
 
 ## 🗄️ Database Schema & Storage Strategy
@@ -89,7 +94,7 @@ CONCORD utilizes the **Strategy Pattern** to support both zero-configuration loc
 - **Per-User Isolation:** `owner_id` (indexed FK to `users.id`) and `visibility` (`private`, `department`, `public`) enforced via Alembic migration `0002_user_data_isolation.py`.
 - **Reusable Pagination:** Reusable `PaginationParams` (`limit: 1-200`, `offset`) across all collection endpoints.
 - **Multi-Format Parsers & OCR:** Layout-aware `ImagePreprocessor` with adaptive luminance binarization, 1.5x upscaling, and `ScannedImageParser` for circular image ingestion (PNG, JPG, TIFF, BMP, WEBP).
-- **Development & Unit Tests:** SQLite via `aiosqlite` (`concord_dev.db`). In-memory testing execution with **80 backend + 9 frontend tests passing (89/89 total, 100% green)**.
+- **Development & Unit Tests:** SQLite via `aiosqlite` (`concord_dev.db`). In-memory testing execution with **84 backend + 9 frontend tests passing (93/93 total, 100% green)**.
 - **Production:** PostgreSQL 16 with `pgvector` containerized on port 5432.
 
 ### Vector Storage
