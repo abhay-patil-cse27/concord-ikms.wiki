@@ -22,17 +22,20 @@ backend/app/
 │   ├── search.py            # Hybrid RRF search endpoint
 │   ├── rag.py               # Grounded RAG & conversational ask endpoint
 │   ├── conversations.py     # Dialogue turns & contextual rewriting
+│   ├── system.py            # Dual-Mode LLM runtime management & diagnostics
 │   ├── evaluation.py        # Benchmark runner & metrics API
 │   └── audit.py             # Cryptographic audit ledger
 ├── core/
 │   ├── config.py            # Pydantic Settings & environment variables
 │   ├── database.py          # SQLAlchemy 2.0 Async engine & sessionmaker
+│   ├── guardrails.py        # PromptGuard injection defense & sanitization
 │   └── security.py          # Bcrypt hashing & JWT verification
 └── modules/
     ├── identity/            # User, Role, Permission entities & services
     ├── organizations/       # Department entities & services
     ├── documents/           # Document ingestion, parsers & chunkers
-    ├── retrieval/           # ChromaDB, BM25, RRF, FlashRank & Groq LLM
+    ├── retrieval/           # ChromaDB, BM25, RRF, FlashRank & Dual-Mode LLM
+    ├── conversations/       # Multi-turn memory, SSE streaming & contextual rewriting
     ├── workflows/           # Governance approval & Comparative Research Agent
     └── audit/               # SHA-256 cryptographic chain models & ledger
 ```
@@ -63,7 +66,7 @@ backend/app/
 ### 3. Contextual Search & Grounded RAG (`/search`, `/rag`, `/conversations`)
 - `POST /api/v1/search/query` — Executes Hybrid Retrieval: BM25 lexical search + ChromaDB cosine similarity fused via Reciprocal Rank Fusion (RRF k=60) and re-ranked with FlashRank Cross-Encoder.
 - `POST /api/v1/rag/ask` — Evaluates query via the **Adaptive Intent Router**:
-  - `direct_conversational`: Direct chit-chat / greeting responses from Groq Llama-3.3 without vector search (0 citations, ~350ms latency).
+  - `direct_conversational`: Direct chit-chat / greeting responses without vector search (**0 citations**, low latency ~350ms).
   - `multi_step_comparative`: Multi-query decomposition generating Markdown comparison matrices.
   - `hybrid_rrf`: Evidence-grounded synthesis citing exact source chunks `[1]`, `[2]`.
 - `GET /api/v1/conversations` — Lists conversation sessions strictly owned by the authenticated caller (`owner_id == current_user.id`).
@@ -71,7 +74,14 @@ backend/app/
 - `GET /api/v1/conversations/{id}` — Retrieves conversation messages. Enforces `ConversationPolicy`: returns **`404 Not Found`** for non-owners to prevent ID probing. Admin cannot read private chat messages.
 - `DELETE /api/v1/conversations/{id}` — Deletes conversation session and cascades messages. Returns **`404 Not Found`** for non-owners.
 - `POST /api/v1/conversations/ask` — Appends user turn, executes contextual query rewriting, queries RAG, and logs turn metadata (without prompt text).
-- `POST /api/v1/conversations/ask-stream` — Real-time Server-Sent Events (SSE) token streaming (TTFT <200ms) with typewriter effect, emitting session, status, evidence citations, and token chunks.
+- `POST /api/v1/conversations/ask-stream` — Real-time Server-Sent Events (SSE) token streaming (TTFT <200ms) with typewriter effect, emitting structured SSE events:
+  - `event: session` — Dispatches conversation ID and session title.
+  - `event: status` — Emits pipeline state (`conversational`, `retrieving`, `generating`).
+  - `event: citations` — Emits structured source provenance metadata (or empty `[]` for conversational turns).
+  - `event: token` — Yields delta token chunks in real-time.
+  - `event: done` — Final completion payload with latency, model used, and citation count.
+- **Client-Side Stream Cancellation & Stop Button:** Integrated `AbortController` signal wired into `consumeSSE`. The UI provides a prominent `[STOP ⏹]` button and `Escape` keyboard shortcut that immediately cancels generation and frees browser resources.
+- **Relevance Score Gating:** If all retrieved candidate chunks score $\le 0.0001$, irrelevant documents are dropped before prompt construction. The system returns an institutional absence statement with **0 citations**, eliminating hallucinations on out-of-domain queries.
 
 ### 4. Empirical Evaluation & Security Audit (`/evaluation`, `/audit`)
 - `GET /api/v1/evaluation/metrics` — Returns architecture matrix (BM25 vs Vector vs CONCORD Hybrid).
@@ -81,8 +91,9 @@ backend/app/
 
 ### 5. System & Dual-Mode LLM Engine (`/system`)
 - `GET /api/v1/system/llm-config` — Retrieves active routing (`cloud` vs `local`), node URL, model tag, and Groq status (`platform_admin` only).
-- `PUT /api/v1/system/llm-config` — Hot-swaps inference routing strategy, target OpenAI-compatible node URL, or model tag in-memory without downtime.
+- `PUT /api/v1/system/llm-config` — Hot-swaps inference routing strategy, target OpenAI-compatible node URL, or model tag in-memory without server downtime.
 - `POST /api/v1/system/llm-test` — Probes inference node URL (Ollama, vLLM, LAN lab PC, or tunnel) for reachability, latency, and available models.
+- **Anti-Repetition Penalties & Loop Breakers:** Generative payloads enforce `presence_penalty: 0.3` and `frequency_penalty: 0.4`. Streaming pipelines include automatic substring repetition detection to halt runaway degeneration on small local models.
 
 ---
 
@@ -94,7 +105,7 @@ CONCORD utilizes the **Strategy Pattern** to support both zero-configuration loc
 - **Per-User Isolation:** `owner_id` (indexed FK to `users.id`) and `visibility` (`private`, `department`, `public`) enforced via Alembic migration `0002_user_data_isolation.py`.
 - **Reusable Pagination:** Reusable `PaginationParams` (`limit: 1-200`, `offset`) across all collection endpoints.
 - **Multi-Format Parsers & OCR:** Layout-aware `ImagePreprocessor` with adaptive luminance binarization, 1.5x upscaling, and `ScannedImageParser` for circular image ingestion (PNG, JPG, TIFF, BMP, WEBP).
-- **Development & Unit Tests:** SQLite via `aiosqlite` (`concord_dev.db`). In-memory testing execution with **84 backend + 9 frontend tests passing (93/93 total, 100% green)**.
+- **Development & Unit Tests:** SQLite via `aiosqlite` (`concord_dev.db`). In-memory testing execution with **85 backend + 9 frontend tests passing (94/94 total, 100% green)**.
 - **Production:** PostgreSQL 16 with `pgvector` containerized on port 5432.
 
 ### Vector Storage
